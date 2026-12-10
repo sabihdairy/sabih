@@ -153,8 +153,13 @@ textarea.inp{height:auto;min-height:64px;padding:13px 15px;line-height:1.5;resiz
       </div>
 
       <div class="field">
-        <label for="wa">رقم الواتس</label>
+        <label for="wa">رقم الواتس اللي حضرتك اتوصلت بيه</label>
         <input class="inp num" id="wa" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
+      </div>
+
+      <div class="field">
+        <label for="alt">رقم اضافي <span class="opt">اختياري</span></label>
+        <input class="inp num" id="alt" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx">
       </div>
 
       <div class="field" id="areaField">
@@ -191,6 +196,14 @@ textarea.inp{height:auto;min-height:64px;padding:13px 15px;line-height:1.5;resiz
         </div>
       </div>
 
+      <div class="field">
+        <label>حضرتك أول مرة تطلب من صابح؟ <span class="opt">اختياري</span></label>
+        <div class="seg" id="segFirst">
+          <button type="button" data-v="نعم">نعم</button>
+          <button type="button" data-v="لأ">لأ</button>
+        </div>
+      </div>
+
       <button class="btn btn-save" id="saveBtn" type="submit">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
         تم
@@ -205,6 +218,7 @@ textarea.inp{height:auto;min-height:64px;padding:13px 15px;line-height:1.5;resiz
       </div>
       <h2>شكرًا <span id="doneName"></span></h2>
       <p id="doneMsg">بياناتك وصلت للمحل.</p>
+      <button type="button" class="btn btn-save" id="retryBtn" hidden>جرّب تاني</button>
       <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-4.2-2.6 9.6 9.6 0 0 1-2-3c-.2-.6-.2-1.1 0-1.6.1-.3.6-.8.8-1 .2-.2.4-.2.6-.2h.4c.2 0 .4 0 .6.4l.8 1.9c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3-.1.5a7 7 0 0 0 3.2 2.8c.2.1.4 0 .5-.1l.7-.8c.1-.2.3-.2.5-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2z"/></svg>
         ابعته على واتساب المحل
@@ -242,12 +256,13 @@ const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','
 
 const $ = s => document.querySelector(s);
 const elName = $('#name'), elWa = $('#wa'), elArea = $('#area'), elAddr = $('#address');
-const elBd = $('#bd'), elBm = $('#bm'), elSeg = $('#seg');
-const elForm = $('#form'), elDone = $('#done'), elDoneName = $('#doneName'), elDoneMsg = $('#doneMsg'), elWaBtn = $('#waBtn');
+const elBd = $('#bd'), elBm = $('#bm'), elSeg = $('#seg'), elAlt = $('#alt'), elSegFirst = $('#segFirst');
+const elForm = $('#form'), elDone = $('#done'), elDoneName = $('#doneName'), elDoneMsg = $('#doneMsg'), elWaBtn = $('#waBtn'), elRetry = $('#retryBtn');
 const elSave = $('#saveBtn'), elBar = $('#apiBar'), elBarTitle = $('#apiBarTitle'), elBarMsg = $('#apiBarMsg');
 const elToast = $('#toast'), elToastMsg = $('#toastMsg');
 
 let offers = 'أيوه';
+let firstTime = '';
 let currentAreaInput = elArea;
 
 const apiReady = () => !!API_URL && API_URL.indexOf('http') === 0;
@@ -291,6 +306,13 @@ elSeg.addEventListener('click', e => {
   [...elSeg.children].forEach(c => c.classList.toggle('on', c === b));
 });
 
+elSegFirst.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  firstTime = (firstTime === b.dataset.v) ? '' : b.dataset.v;
+  [...elSegFirst.children].forEach(c => c.classList.toggle('on', c === b && firstTime !== ''));
+});
+
 function toast(msg){
   elToastMsg.textContent = msg;
   elToast.classList.add('on');
@@ -303,7 +325,7 @@ function showBar(title, msg){
   elBar.hidden = false;
 }
 function clearErr(){
-  [elName, elWa, currentAreaInput].forEach(el => el && el.classList.remove('err'));
+  [elName, elWa, currentAreaInput, elAddr].forEach(el => el && el.classList.remove('err'));
 }
 
 async function api(action, payload){
@@ -322,12 +344,19 @@ async function api(action, payload){
 }
 
 function waLink(c){
-  const lines = ['أنا ' + c.name, 'رقم الواتس: ' + c.wa, 'المنطقة: ' + c.area];
-  if (c.address) lines.push('العنوان: ' + c.address);
+  const lines = [
+    'الاسم : ' + (c.name || ''),
+    'رقم الواتس : ' + (c.wa || ''),
+    'رقم تاني : ' + (c.alt || '-'),
+    'المنطقة : ' + (c.area || ''),
+    'العنوان : ' + (c.address || '')
+  ];
   return 'https://wa.me/' + SHOP_WA + '?text=' + encodeURIComponent(lines.join('\n'));
 }
 
-elForm.addEventListener('submit', async e => {
+let lastPayload = null;
+
+elForm.addEventListener('submit', e => {
   e.preventDefault();
   clearErr();
 
@@ -335,6 +364,7 @@ elForm.addEventListener('submit', async e => {
   const wa = elWa.value.replace(/\s/g, '');
   const area = (currentAreaInput.value || '').trim();
   const address = elAddr.value.trim();
+  const alt = elAlt.value.replace(/\s/g, '');
 
   let bad = false;
   if (name.length < 2){ elName.classList.add('err'); bad = true; }
@@ -349,32 +379,46 @@ elForm.addEventListener('submit', async e => {
     return;
   }
 
-  elSave.disabled = true;
-  try {
-    const r = await api('saveCustomer', {
-      name: name,
-      wa: wa,
-      area: area,
-      address: address,
-      birthMonth: elBm.value ? Number(elBm.value) : 0,
-      birthDay: elBd.value ? Number(elBd.value) : 0,
-      offers: offers
-    });
+  lastPayload = {
+    name: name, wa: wa, alt: alt, area: area, address: address,
+    birthMonth: elBm.value ? Number(elBm.value) : 0,
+    birthDay: elBd.value ? Number(elBd.value) : 0,
+    offers: offers, firstTime: firstTime
+  };
 
-    const c = r.customer;
-    elDoneName.textContent = c.name;
-    elDoneMsg.textContent = r.created ? 'بياناتك وصلت للمحل.' : 'حدّثنا بياناتك، شكرًا.';
-    elWaBtn.href = waLink(c);
-    elForm.hidden = true;
-    elDone.hidden = false;
-    elBar.hidden = true;
-    window.scrollTo({top: 0, behavior: 'smooth'});
+  /* الشاشة تظهر فورًا، والحفظ يمشي في الخلفية */
+  elDoneName.textContent = name;
+  elDoneMsg.textContent = 'بنحفظ بياناتك…';
+  elRetry.hidden = true;
+  elWaBtn.href = waLink({name: name, wa: wa, alt: alt, area: area, address: address});
+  elForm.hidden = true;
+  elDone.hidden = false;
+  elBar.hidden = true;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+
+  sendToSheet();
+});
+
+async function sendToSheet(){
+  if (!lastPayload) return;
+  const payload = lastPayload;
+  try {
+    const r = await api('saveCustomer', payload);
+    if (r && r.customer){
+      elDoneMsg.textContent = r.created ? 'بياناتك وصلت للمحل.' : 'حدّثنا بياناتك، شكرًا.';
+      elWaBtn.href = waLink(r.customer);
+    }
+    elRetry.hidden = true;
   } catch (err) {
-    showBar('البيانات ما وصلتش', err.message);
-    toast(err.message);
-  } finally {
-    elSave.disabled = false;
+    elDoneMsg.textContent = 'البيانات لسه ما وصلتش للمحل.';
+    elRetry.hidden = false;
   }
+}
+
+elRetry.addEventListener('click', () => {
+  elRetry.hidden = true;
+  elDoneMsg.textContent = 'بنحفظ بياناتك…';
+  sendToSheet();
 });
 
 if (!apiReady()){
