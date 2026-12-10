@@ -25,7 +25,7 @@ const SHOP_WA = "201091015366";
   --ink:#f3f7fd; --ink-2:#c9d4e4; --muted:#8b9bb4; --muted-2:#6c7d96;
   --blue:#0e4fb3; --blue-l:#1461d2; --blue-bright:#5b97fb;
   --danger:#ff7d75; --ok:#3ddc9a; --wa:#25d366; --gold:#ffc861;
-  --bar:64px; --wrap:100%; --pad:14px;
+  --bar:64px; --wrap:1200px; --pad:14px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -86,7 +86,22 @@ button{font-family:inherit}
 .chip.on{background:rgba(91,151,251,.16);border-color:rgba(110,168,255,.6);color:#d8e7ff}
 
 /* ---------- شبكة المنتجات ---------- */
-.grid{max-width:var(--wrap);margin:0 auto;padding:2px var(--pad) 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+/* ---------- الأقسام: كل قسم صف سلايدر زي أمازون ---------- */
+.grid{max-width:var(--wrap);margin:0 auto;padding:4px var(--pad) 0;display:block}
+.sec{margin:0 0 6px}
+.sec-head{margin:12px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-head h2{font-size:16px;font-weight:900;margin:0;letter-spacing:-.2px}
+.track-wrap{position:relative}
+.track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  padding:2px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track .pcard,.track .skel{flex:0 0 44%;scroll-snap-align:start}
+.arrow{position:absolute;top:calc(50% - 12px);transform:translateY(-50%);z-index:6;width:38px;height:38px;
+  border-radius:50%;display:none;place-items:center;cursor:pointer;color:#0b1424;background:#e8f0ff;
+  border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 24px -12px rgba(0,0,0,.9)}
+.arrow:disabled{opacity:.3;cursor:default}
+.arrow.a-prev{inset-inline-start:-14px}
+.arrow.a-next{inset-inline-end:-14px}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;
   display:flex;flex-direction:column;position:relative}
 .pcard .ph{position:relative;aspect-ratio:1/1;background:linear-gradient(160deg,#16233a,#0f1728);overflow:hidden}
@@ -126,14 +141,19 @@ button{font-family:inherit}
 /* ---------- مقاسات الشاشات ---------- */
 .cartbar-in{max-width:min(var(--wrap),640px)}
 /* الكونتينر بياخد عرض الشاشة كله، والفراغ بيروح في الكروت مش في الجناب */
-@media(min-width:444px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:768px){
   /* من التابلت وطالع: الأقسام كلها ظاهرة على سطرين بدل سكرول أفقي */
   .chips-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
 }
-@media(min-width:804px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(min-width:1180px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
+@media(min-width:600px){.track .pcard,.track .skel{flex-basis:31%}}
+/* ديسكتوب: نفس ترتيب أمازون — 4 منتجات ظاهرة في الصف، والخامس باين طرفه، وفراغ على الجناب */
+@media(min-width:760px){:root{--pad:24px}.track{gap:14px}.chip{padding:0 13px}}
+@media(min-width:900px){
+  .arrow{display:grid}
+  .track-wrap.no-scroll .arrow{display:none}
+  .track .pcard,.track .skel{flex-basis:21.5%}
+}
 /* ---------- شريط السلة ---------- */
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,transparent,rgba(7,12,21,.92) 34%);transform:translateY(120%);
@@ -271,7 +291,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 </div>
 
 <main class="grid" id="grid">
-  <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+  <div class="sec"><div class="track"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
 </main>
 
 <div class="cartbar" id="cartBar">
@@ -466,57 +486,104 @@ function renderChips(){
   ).join('');
 }
 
-/* ---------- شبكة المنتجات ---------- */
+/* ---------- المنتجات: كل قسم صف سلايدر ---------- */
+function footHTML(p){
+  const n = CART[p.code] || 0;
+  if (n) return '<div class="strip qty"><button data-dec="' + p.code + '" aria-label="أقل">−</button>' +
+    '<span>' + n + '</span><button data-inc="' + p.code + '" aria-label="أكتر">+</button></div>';
+  const out = p.status !== 'متوفر';
+  const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+  const inner = !(p.price > 0)
+    ? '<button class="ask" data-add="' + p.code + '" disabled aria-label="السعر عند الطلب">السعر عند الطلب</button>'
+    : '<span class="pr">' + money(p.price) + '</span><button class="plus" data-add="' + p.code + '"' +
+      (out ? ' disabled' : '') + ' aria-label="ضيف للسلة"><i>' + ico + '</i></button>';
+  return '<div class="strip">' + inner + '</div>';
+}
+function cardHTML(p){
+  const out = p.status !== 'متوفر';
+  const img = p.image
+    ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">'
+    : '';
+  return '<article class="pcard' + (out ? ' out' : '') + '" data-code="' + esc(p.code) + '">' +
+    '<div class="ph"><div class="noimg">' + esc(p.name) + '</div>' + img +
+      (out ? '<span class="tag">خلص</span>' : '') +
+    '</div>' +
+    '<div class="body">' +
+      (p.image ? '' : '<div class="nm">' + esc(p.name) + '</div>') +
+      '<div class="foot">' + footHTML(p) + '</div>' +
+    '</div>' +
+  '</article>';
+}
+function patchCard(code){
+  const p = findItem(code);
+  if (!p) return;
+  const card = el.grid.querySelector('.pcard[data-code="' + code + '"]');
+  if (card) card.querySelector('.foot').innerHTML = footHTML(p);
+}
+const CHEV = {
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>'
+};
+function wireArrows(){
+  el.grid.querySelectorAll('.track-wrap').forEach(w => {
+    const t = w.querySelector('.track');
+    if (!t) return;
+    const upd = () => {
+      const max = t.scrollWidth - t.clientWidth;
+      const x = Math.abs(t.scrollLeft);
+      w.classList.toggle('no-scroll', max < 8);
+      const pv = w.querySelector('.a-prev'), nx = w.querySelector('.a-next');
+      if (pv) pv.disabled = x < 4;
+      if (nx) nx.disabled = x > max - 4;
+    };
+    t.addEventListener('scroll', upd, {passive: true});
+    t.addEventListener('load', upd, true);
+    setTimeout(upd, 600);
+    window.addEventListener('load', upd, {once: true});
+    w.querySelectorAll('.arrow').forEach(b => b.addEventListener('click', () => {
+      const step = Math.round(t.clientWidth * 0.85) * (b.dataset.dir === 'next' ? -1 : 1);
+      t.scrollBy({left: step, behavior: 'smooth'});
+      setTimeout(upd, 450);
+    }));
+    upd();
+  });
+}
 function renderGrid(){
-  const items = allItems();
-  if (!items.length){
-    el.grid.innerHTML = '<div class="empty" style="grid-column:1/-1">مفيش منتجات متاحة دلوقتي.</div>';
+  const secs = (STORE.sections || []).filter(s => s.items && s.items.length);
+  if (!secs.length){
+    el.grid.innerHTML = '<div class="empty">مفيش منتجات متاحة دلوقتي.</div>';
     return;
   }
   const q = Q.trim();
-  const shown = items.filter(i =>
-    (SECT === 'الكل' || i.section === SECT) &&
-    (!q || i.name.indexOf(q) > -1 || i.section.indexOf(q) > -1)
-  );
+  const blocks = secs.map(s => ({
+    name: s.name,
+    list: s.items.filter(i =>
+      (SECT === 'الكل' || s.name === SECT) &&
+      (!q || i.name.indexOf(q) > -1 || s.name.indexOf(q) > -1))
+  })).filter(b => b.list.length);
 
   /* ملاحظة السعر بتظهر بس لما كل اللي معروض قدامه من غير سعر */
-  const priced = shown.filter(i => i.price > 0).length;
-  notice(priced || !shown.length ? '' :
+  const priced = blocks.reduce((n, b) => n + b.list.filter(i => i.price > 0).length, 0);
+  notice(priced || !blocks.length ? '' :
     'الأصناف دي لسه من غير سعر. اختار اللي يعجبك وكلّمنا على ' +
     '<a href="https://wa.me/' + SHOP_WA + '" target="_blank" rel="noopener">واتساب</a> ونقولك السعر.');
 
-  if (!shown.length){
-    el.grid.innerHTML = '<div class="empty" style="grid-column:1/-1">مفيش حاجة بالاسم ده.</div>';
+  if (!blocks.length){
+    el.grid.innerHTML = '<div class="empty">مفيش حاجة بالاسم ده.</div>';
     return;
   }
 
-  el.grid.innerHTML = shown.map(p => {
-    const out = p.status !== 'متوفر';
-    const hasPrice = p.price > 0;
-    const n = CART[p.code] || 0;
-    const img = p.image
-      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">'
-      : '';
-    const pr = '<span class="pr">' + money(p.price) + '</span>';
-    const ico = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-    const inner = !hasPrice
-      ? '<button class="ask" data-add="' + p.code + '" disabled aria-label="السعر عند الطلب">السعر عند الطلب</button>'
-      : pr + '<button class="plus" data-add="' + p.code + '"' + (out ? ' disabled' : '') +
-        ' aria-label="ضيف للسلة"><i>' + ico + '</i></button>';
-    const foot = n
-      ? '<div class="strip qty"><button data-dec="' + p.code + '" aria-label="أقل">−</button>' +
-        '<span>' + n + '</span><button data-inc="' + p.code + '" aria-label="أكتر">+</button></div>'
-      : '<div class="strip">' + inner + '</div>';
-    return '<article class="pcard' + (out ? ' out' : '') + '">' +
-      '<div class="ph"><div class="noimg">' + esc(p.name) + '</div>' + img +
-        (out ? '<span class="tag">خلص</span>' : '') +
+  el.grid.innerHTML = blocks.map(b =>
+    '<section class="sec" data-sec="' + esc(b.name) + '">' +
+      '<div class="sec-head"><h2>' + esc(b.name) + '</h2></div>' +
+      '<div class="track-wrap">' +
+        '<button class="arrow a-prev" data-dir="prev" aria-label="اللي قبل">' + CHEV.prev + '</button>' +
+        '<div class="track">' + b.list.map(cardHTML).join('') + '</div>' +
+        '<button class="arrow a-next" data-dir="next" aria-label="اللي بعد">' + CHEV.next + '</button>' +
       '</div>' +
-      '<div class="body">' +
-        (p.image ? '' : '<div class="nm">' + esc(p.name) + '</div>') +
-        '<div class="foot">' + foot + '</div>' +
-      '</div>' +
-    '</article>';
-  }).join('');
+    '</section>'
+  ).join('');
+  wireArrows();
 }
 
 /* ---------- السلة ---------- */
@@ -541,7 +608,7 @@ function add(code, delta){
   if (CART[code] <= 0) delete CART[code];
   saveCart();
   syncCart();
-  renderGrid();
+  patchCard(code);
 }
 function syncCart(){
   const n = cartCount(), t = cartTotal();
