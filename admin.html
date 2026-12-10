@@ -19,7 +19,7 @@
                 آخره /exec — الصقه هنا بين العلامتين.
    REFRESH_MS : كل قد إيه اللوحة تحدّث بياناتها من السيرفر (بالميلي ثانية).
    ========================================================================= */
-const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
+const API_URL = "https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec";
 const REFRESH_MS = 60000;
 
 /* -------------------------------------------------------------------------
@@ -35,7 +35,7 @@ const ADMIN_PASSWORD = "sabih2026";   // ← غيّر الكلمة دي
 /* مفتاح اللوحة: نفس القيمة اللي في Code.gs عند ADMIN_KEY.
    ده اللي بيفرّق اللوحة عن الكاشير في السيرفر — الكاشير بمفتاحه
    مش قادر يغيّر سعر ولا يضيف منتج، واللوحة بمفتاحها قادرة. */
-const KEY = "PASTE_ADMIN_KEY_HERE";
+const KEY = "sabih-adm-9f3c71";
 const AUTH_KEY = "sabih_admin_auth";
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1448,7 +1448,7 @@ async function boot(force){
   started = true;
 
   if (!apiReady()){
-    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان PASTE_APPS_SCRIPT_URL_HERE في أول الملف.', false);
+    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec في أول الملف.', false);
     renderOrders(); renderCustomers(); renderProducts(); renderReports(); renderSide();
     return;
   }
