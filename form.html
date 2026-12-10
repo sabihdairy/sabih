@@ -191,7 +191,7 @@ textarea.inp{height:auto;min-height:64px;padding:13px 15px;line-height:1.5;resiz
       <div class="field">
         <label>تحب نبلغك بالعروض؟</label>
         <div class="seg" id="seg">
-          <button type="button" data-v="أيوه" class="on">أيوه</button>
+          <button type="button" data-v="أيوه">أيوه</button>
           <button type="button" data-v="لأ">لأ</button>
         </div>
       </div>
@@ -261,7 +261,7 @@ const elForm = $('#form'), elDone = $('#done'), elDoneName = $('#doneName'), elD
 const elSave = $('#saveBtn'), elBar = $('#apiBar'), elBarTitle = $('#apiBarTitle'), elBarMsg = $('#apiBarMsg');
 const elToast = $('#toast'), elToastMsg = $('#toastMsg');
 
-let offers = 'أيوه';
+let offers = '';
 let firstTime = '';
 let currentAreaInput = elArea;
 
@@ -302,8 +302,8 @@ if (AREAS.length){
 elSeg.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  offers = b.dataset.v;
-  [...elSeg.children].forEach(c => c.classList.toggle('on', c === b));
+  offers = (offers === b.dataset.v) ? '' : b.dataset.v;
+  [...elSeg.children].forEach(c => c.classList.toggle('on', c === b && offers !== ''));
 });
 
 elSegFirst.addEventListener('click', e => {
