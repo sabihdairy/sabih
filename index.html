@@ -15,7 +15,7 @@
    REFRESH_MS : كل قد إيه الصفحة تحدّث بياناتها من الشيت (بالملي ثانية).
                 60000 = كل دقيقة.
    ========================================================================= */
-const API_URL = "https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec";
+const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
 const REFRESH_MS = 60000;
 </script>
 <title>صابح — الكاشير</title>
@@ -222,27 +222,13 @@ label .opt{font-size:10.5px;font-weight:500;color:var(--muted-2)}
   padding:8px 12px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .apibar button[hidden]{display:none}
 .apibar[hidden]{display:none}
-
-/* ============ شاشة كبيرة (لابتوب / PC) ============ */
-.col-main{display:flex;flex-direction:column;gap:14px;min-width:0}
-@media (min-width:1000px){
-  .shell{max-width:1180px}
-  main{
-    display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;
-    gap:16px 18px;padding:18px 18px 34px;
-  }
-  main > section.card{flex:0 0 430px;min-width:0}
-  main > .col-main{flex:1 1 0;min-width:0;gap:16px}
-  main > .foot{flex:1 1 100%;padding-top:6px}
-  .appbar{padding:14px 20px 15px}
-  .workday{max-width:600px}
-  .stats{gap:12px}
-  .stat .v{font-size:27px}
-}
-@media (min-width:1440px){
-  .shell{max-width:1340px}
-  main > section.card{flex:0 0 460px}
-}
+.cust-txt{min-width:0;flex:1}
+.cust-sub{font-size:10.5px;color:var(--muted);font-weight:500;padding:0 9px 3px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offb{flex:0 0 auto;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:800;color:#8ef0b6;
+  background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.35)}
+.phone-stack{display:flex;flex-direction:column;gap:1px}
+.phone-stack .cell-in{height:28px;font-size:12px}
+.addr{font-size:11.5px;line-height:1.4;color:var(--ink-2);font-weight:500;max-width:210px}
 </style>
 </head>
 <body>
@@ -349,8 +335,6 @@ label .opt{font-size:10.5px;font-weight:500;color:var(--muted-2)}
       </div>
     </section>
 
-    <div class="col-main">
-
     <!-- ============ today summary ============ -->
     <section class="stats">
       <div class="stat">
@@ -386,8 +370,6 @@ label .opt{font-size:10.5px;font-weight:500;color:var(--muted-2)}
       <div class="match" id="match"></div>
       <div class="list" id="list"></div>
     </section>
-
-    </div>
 
     <div class="foot">صابح · نسخة 1.0</div>
   </main>
@@ -551,7 +533,7 @@ setInterval(tick, 1000);
    ========================================================= */
 async function refresh(){
   if (!apiReady()){
-    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec في أول الملف.', false);
+    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان PASTE_APPS_SCRIPT_URL_HERE في أول الملف.', false);
     renderAll();
     return;
   }

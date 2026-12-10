@@ -19,7 +19,7 @@
                 آخره /exec — الصقه هنا بين العلامتين.
    REFRESH_MS : كل قد إيه اللوحة تحدّث بياناتها من السيرفر (بالميلي ثانية).
    ========================================================================= */
-const API_URL = "https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec";
+const API_URL = "PASTE_APPS_SCRIPT_URL_HERE";
 const REFRESH_MS = 60000;
 
 /* -------------------------------------------------------------------------
@@ -279,51 +279,14 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
   padding:8px 12px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .apibar button[hidden]{display:none}
 .apibar[hidden]{display:none}
+.cust-txt{min-width:0;flex:1}
+.cust-sub{font-size:10.5px;color:var(--muted);font-weight:500;padding:0 9px 3px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offb{flex:0 0 auto;padding:1px 6px;border-radius:6px;font-size:9.5px;font-weight:800;color:#8ef0b6;
+  background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.35)}
+.phone-stack{display:flex;flex-direction:column;gap:1px}
+.phone-stack .cell-in{height:28px;font-size:12px}
+.addr{font-size:11.5px;line-height:1.4;color:var(--ink-2);font-weight:500;max-width:210px}
 .cust .nm-in{width:auto;min-width:118px;flex:1}
-
-/* ============ الشاشات الصغيرة (موبايل) ============ */
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-@media (max-width:899px){
-  .layout{display:block}
-  .side{position:static;height:auto;flex-direction:row;align-items:center;gap:10px;
-        padding:10px 12px;border-left:0;border-bottom:1px solid var(--line-2);overflow-x:auto}
-  .side-brand{padding:0;flex:0 0 auto}
-  .side-brand .logo{width:36px;height:36px;border-radius:11px}
-  .side-brand h1{font-size:16px}
-  .side-brand p{display:none}
-  .side-sec,.side-mini,.side-foot{display:none}
-  .nav{flex-direction:row;gap:6px;flex:0 0 auto;margin-inline-start:auto}
-  .nav{flex:1 1 auto;justify-content:flex-end}
-  .nav button{width:auto;height:38px;padding:0 10px;white-space:nowrap;font-size:12px;gap:6px;flex:0 0 auto}
-  .nav button svg{display:none}
-  .nav button.on:before{display:none}
-  .nav .badge{display:none}
-  .main{padding:14px 12px 28px}
-  .topbar{flex-wrap:wrap;gap:10px;margin-bottom:14px}
-  .topbar h2{font-size:19px}
-  .topbar p{font-size:11.5px}
-  .top-actions{margin-inline-start:0;width:100%;gap:8px}
-  .top-actions .daychip{flex:1 1 auto;justify-content:center;height:40px;padding:0 10px;font-size:11.5px}
-  .top-actions .btn{height:40px;padding:0 12px;font-size:12px;flex:0 0 auto}
-  .kpis{grid-template-columns:repeat(2,1fr);gap:9px}
-  .kpi{padding:12px 13px 13px}
-  .kpi .v{font-size:22px}
-  .grid2{grid-template-columns:1fr}
-  .grid2 > *, .tab > *, .card, .kpis > *{min-width:0}
-  .main{overflow-x:clip}
-  .filters{grid-template-columns:1fr 1fr;padding:12px 14px}
-  .card-h{padding:12px 14px 11px;flex-wrap:wrap}
-  #tab-orders .tbl-wrap table{min-width:700px}
-  #tab-customers .tbl-wrap table{min-width:720px}
-  #tab-reports .tbl-wrap table{min-width:0}
-  .card-b{padding:14px}
-  .lock{padding:16px}
-}
-@media (min-width:900px) and (max-width:1180px){
-  .layout{grid-template-columns:200px 1fr}
-  .main{padding:18px 16px 28px}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-}
 </style>
 </head>
 <body class="locked">
@@ -494,7 +457,7 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
           <div class="right">إجمالي: <b id="ordTotal">0 ج.م</b></div>
         </div>
         <div class="tw">
-          <div class="tbl-wrap"><table>
+          <table>
             <thead>
               <tr>
                 <th style="width:52px">#</th>
@@ -507,7 +470,7 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
               </tr>
             </thead>
             <tbody id="ordBody"></tbody>
-          </table></div>
+          </table>
         </div>
       </div>
     </section>
@@ -521,20 +484,20 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
           <div class="right">إجمالي المشتريات: <b id="custTotal">0 ج.م</b></div>
         </div>
         <div class="tw">
-          <div class="tbl-wrap"><table>
+          <table>
             <thead>
               <tr>
                 <th>العميل</th>
-                <th style="width:160px">رقم الواتس</th>
-                <th style="width:160px">رقم تاني</th>
-                <th style="width:100px">أوردرات</th>
-                <th style="width:140px">إجمالي المشتريات</th>
-                <th style="width:130px">متوسط الأوردر</th>
-                <th style="width:190px">نوع العميل</th>
+                <th style="width:165px">الأرقام</th>
+                <th style="width:200px">العنوان</th>
+                <th style="width:80px">أوردرات</th>
+                <th style="width:120px">إجمالي المشتريات</th>
+                <th style="width:110px">متوسط الأوردر</th>
+                <th style="width:160px">نوع العميل</th>
               </tr>
             </thead>
             <tbody id="custBody"></tbody>
-          </table></div>
+          </table>
         </div>
       </div>
     </section>
@@ -590,7 +553,7 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
             <div class="right">متوسط يومي</div>
           </div>
           <div class="tw">
-            <div class="tbl-wrap"><table>
+            <table>
               <thead>
                 <tr>
                   <th>القسم</th>
@@ -600,7 +563,7 @@ td.idx{color:var(--muted-2);font-size:12px;font-weight:600;font-variant-numeric:
                 </tr>
               </thead>
               <tbody id="repBody"></tbody>
-            </table></div>
+            </table>
           </div>
         </div>
       </div>
@@ -891,11 +854,19 @@ function renderCustomers(){
       <td>
         <div class="cust">
           <div class="av">${esc((c.name || '؟').slice(0,1))}</div>
-          <input class="cell-in nm-in" data-cedit="name" data-i="${i}" value="${esc(c.name)}">
+          <div class="cust-txt">
+            <input class="cell-in nm-in" data-cedit="name" data-i="${i}" value="${esc(c.name)}">
+            <div class="cust-sub">${c.area ? esc(c.area) : 'المنطقة مش متسجلة'}${c.offers === 'أيوه' ? '<span class="offb">عروض</span>' : ''}</div>
+          </div>
         </div>
       </td>
-      <td><input class="cell-in num" data-cedit="wa" data-i="${i}" value="${esc(c.wa || '')}" dir="ltr" inputmode="numeric"></td>
-      <td><input class="cell-in num" data-cedit="alt" data-i="${i}" value="${esc(c.alt || '')}" dir="ltr" inputmode="numeric" placeholder="—"></td>
+      <td>
+        <div class="phone-stack">
+          <input class="cell-in num" data-cedit="wa" data-i="${i}" value="${esc(c.wa || '')}" dir="ltr" inputmode="numeric" placeholder="واتس">
+          <input class="cell-in num" data-cedit="alt" data-i="${i}" value="${esc(c.alt || '')}" dir="ltr" inputmode="numeric" placeholder="رقم تاني">
+        </div>
+      </td>
+      <td class="addr">${c.address ? esc(c.address) : '—'}</td>
       <td style="font-variant-numeric:tabular-nums">${num(c.orders || 0)}</td>
       <td class="money">${fmtInt(c.total || 0)} <span class="u">ج.م</span></td>
       <td class="money">${fmtInt(c.avg || 0)} <span class="u">ج.م</span></td>
@@ -1121,7 +1092,7 @@ async function boot(force){
   started = true;
 
   if (!apiReady()){
-    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec في أول الملف.', false);
+    showBar('الصفحة مش متصلة بقاعدة البيانات', 'افتح الملف وحط رابط Apps Script مكان PASTE_APPS_SCRIPT_URL_HERE في أول الملف.', false);
     renderOrders(); renderCustomers(); renderReports(); renderSide();
     return;
   }
