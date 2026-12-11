@@ -310,6 +310,15 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
   animation:sh 1.2s infinite linear;border-radius:18px;aspect-ratio:1/1.25}
 @keyframes sh{to{background-position:-200% 0}}
 .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13px;font-weight:600}
+/* ==== desktop header search (tweak) ==== */
+@media(min-width:761px){
+  .top-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
+  .logo-lt{order:0;justify-self:start}
+  .search{order:0;justify-self:center;width:100%;max-width:420px;margin:0;padding:0;flex:none}
+  .top-actions{order:0;justify-self:end;margin-inline-start:0}
+  .search input{height:40px;font-size:13.5px;border-radius:11px;padding:0 40px 0 14px}
+  .search-in svg{width:16px;height:16px;inset-inline-start:12px}
+}
 </style>
 </head>
 <body>
