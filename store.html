@@ -325,10 +325,10 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 }
 
 /* ==== بانر الهيرو (مكان الصورة) ====
-   8:3 ديسكتوب / 4:5 موبايل. على الشاشات القصيرة الارتفاع بيتقلّل تلقائيًا
-   عشان أول صف منتجات يفضل باين على 1280×720، والصورة بتتقص من النص (cover). */
+   16:9 على الديسكتوب والموبايل — نفس نسبة صورة البانر، فمفيش أي قص.
+   مفيش سقف ارتفاع: الصورة بتبان كاملة زي ما اتصممت. */
 .hero{max-width:var(--wrap);margin:14px auto 0;padding:0 var(--pad)}
-.hero-in{position:relative;width:100%;aspect-ratio:8/3;max-height:clamp(220px,calc(100vh - 430px),460px);
+.hero-in{position:relative;width:100%;aspect-ratio:16/9;
   border-radius:18px;overflow:hidden;border:1px solid var(--line);
   background:linear-gradient(135deg,#eef4ff 0%,#f6fbff 55%,#eaf2ff 100%)}
 .hero-in img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
@@ -340,7 +340,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 .hero-ph small{font-size:11px;font-weight:600;color:#a8b7cb}
 @media(max-width:760px){
   .hero{margin-top:10px}
-  .hero-in{aspect-ratio:4/5;max-height:none;border-radius:16px}
+  .hero-in{border-radius:16px}
   .hero-ph{font-size:12px}
   .hero-ph small{font-size:10.5px}
 }
@@ -376,15 +376,15 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 <!-- ===== بانر الهيرو =====
      الصورة بتتحط من سطر واحد: HERO_IMG في أول الصفحة جوه الـ script.
      طول ما HERO_IMG فاضية: مفيش <img> في الصفحة خالص، وبيظهر placeholder بس.
-     أول ما تحط رابط: الـ placeholder يختفي والصورة تملأ المكان (8:3 ديسكتوب / 4:5 موبايل)
-     والصورة بتتقص من النص بـ object-fit:cover فمش هتكسر الليّاout. -->
+     أول ما تحط رابط: الـ placeholder يختفي والصورة تملأ المكان (16:9 على الديسكتوب والموبايل)
+     بـ object-fit:cover — والنسبة مطابقة لصورة البانر فمفيش أي قص. -->
 <section class="hero" id="heroWrap">
   <div class="hero-in" id="heroBox">
     <img id="heroImg" alt="صابح — حلويات ومنتجات ألبان" hidden>
     <div class="hero-ph" id="heroPh">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
       <span>مكان بانر الهيرو</span>
-      <small>الصورة هتتحط هنا — 8:3 ديسكتوب · 4:5 موبايل</small>
+      <small>الصورة هتتحط هنا — مقاس 16:9</small>
     </div>
   </div>
 </section>
