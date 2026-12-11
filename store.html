@@ -107,8 +107,9 @@ button{font-family:inherit}
 .sec-head h2{font-size:16px;font-weight:900;margin:0;letter-spacing:-.2px}
 .track-wrap{position:relative}
 /* صفوف بتملا العرض: جوه الصف الواحد الكروت بنفس العرض ونفس المسافة، والصف كله مقفول من الطرفين */
-.track{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 6px}
-.track .pcard,.track .skel{flex:1 1 calc(50% - 14px);min-width:0}
+.track{display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+.track .row{display:flex;gap:10px}
+.track .row > .pcard,.track .row > .skel{flex:1 1 0;min-width:0}
 /* ---------- كارت المنتج ---------- */
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
   display:flex;flex-direction:column;position:relative;cursor:pointer;
@@ -178,10 +179,8 @@ button{font-family:inherit}
 }
 
 /* كل صف بيملا عرض الكونتينر بالظبط — مفيش خانة فاضية ومفيش كارت مقطوع على أي مقاس */
-@media(min-width:600px){.track{gap:12px}.track .pcard,.track .skel{flex-basis:calc(33.333% - 16px)}}
-@media(min-width:760px){:root{--pad:24px}.track{gap:14px}.chip{padding:0 13px}.track .pcard,.track .skel{flex-basis:calc(25% - 18px)}}
-@media(min-width:1100px){.track .pcard,.track .skel{flex-basis:calc(20% - 16px)}}
-@media(min-width:1500px){.track .pcard,.track .skel{flex-basis:calc(16.666% - 15px)}}
+@media(min-width:600px){.track{gap:12px}.track .row{gap:12px}}
+@media(min-width:760px){:root{--pad:24px}.track{gap:14px}.track .row{gap:14px}.chip{padding:0 13px}}
 /* ---------- شريط السلة ---------- */
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(12px + var(--sab));
   background:linear-gradient(180deg,transparent,rgba(255,255,255,.94) 34%);transform:translateY(120%);
@@ -331,7 +330,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 </div>
 
 <main class="grid" id="grid">
-  <div class="sec"><div class="track"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+  <div class="sec"><div class="track"><div class="row"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div></div>
 </main>
 
 <div class="cartbar" id="cartBar">
@@ -579,6 +578,26 @@ function patchCard(code){
   const card = el.grid.querySelector('.pcard[data-code="' + code + '"]');
   if (card) card.querySelector('.foot').innerHTML = footHTML(p);
 }
+/* صفوف بتملا عرض الكونتينر: عدد الكروت في الصف بيتوازن، والكروت جوه الصف بتتقسم بالتساوي */
+function trackRowsHTML(list){
+  const vw = document.documentElement.clientWidth;
+  const cs = getComputedStyle(el.grid);
+  const avail = vw - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = vw >= 760 ? 14 : (vw >= 600 ? 12 : 10);
+  const minCard = vw >= 600 ? 180 : 150;
+  const maxCols = Math.max(1, Math.floor((avail + gap) / (minCard + gap)));
+  const n = list.length;
+  const rows = Math.max(1, Math.ceil(n / maxCols));
+  const base = Math.floor(n / rows), extra = n % rows;
+  let i = 0;
+  const out = [];
+  for (let r = 0; r < rows; r++){
+    const cnt = base + (r < extra ? 1 : 0);
+    out.push('<div class="row">' + list.slice(i, i + cnt).map(cardHTML).join('') + '</div>');
+    i += cnt;
+  }
+  return out.join('');
+}
 function renderGrid(){
   const secs = (STORE.sections || []).filter(s => s.items && s.items.length);
   if (!secs.length){
@@ -608,7 +627,7 @@ function renderGrid(){
     '<section class="sec">' +
       '<div class="sec-head"><h2>' + esc(b.name) + '</h2></div>' +
       '<div class="track-wrap">' +
-        '<div class="track">' + b.list.map(cardHTML).join('') + '</div>' +
+        '<div class="track">' + trackRowsHTML(b.list) + '</div>' +
       '</div>' +
     '</section>'
   ).join('');
@@ -939,6 +958,13 @@ el.placeBtn.addEventListener('click', place);
 el.againBtn.addEventListener('click', () => { closeSheets(); window.scrollTo({top: 0, behavior: 'smooth'}); });
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+
+/* ---------- إعادة توزيع الصفوف لما عرض الشاشة يتغيّر ---------- */
+let rzT = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rzT);
+  rzT = setTimeout(() => { if (STORE) renderGrid(); }, 200);
+});
 
 /* ---------- البداية ---------- */
 CART = LS.get('cart', {});
