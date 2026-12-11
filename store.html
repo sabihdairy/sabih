@@ -106,9 +106,9 @@ button{font-family:inherit}
 .sec-head{margin:12px 0 8px;display:flex;align-items:center;gap:8px}
 .sec-head h2{font-size:16px;font-weight:900;margin:0;letter-spacing:-.2px}
 .track-wrap{position:relative}
-/* كل قسم شبكة واحدة: كروت بنفس المقاس ونفس المسافة، محاذية لحدود الكونتينر على الجناب */
-.track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 0 6px}
-.track .pcard,.track .skel{min-width:0}
+/* صفوف بتملا العرض: جوه الصف الواحد الكروت بنفس العرض ونفس المسافة، والصف كله مقفول من الطرفين */
+.track{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 6px}
+.track .pcard,.track .skel{flex:1 1 calc(50% - 14px);min-width:0}
 /* ---------- كارت المنتج ---------- */
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
   display:flex;flex-direction:column;position:relative;cursor:pointer;
@@ -177,11 +177,11 @@ button{font-family:inherit}
   .chips-in{flex-wrap:wrap;overflow:visible;row-gap:8px}
 }
 
-/* عدد الأعمدة بيكبر مع عرض الشاشة — مفيش كارت مقصوص ومفيش فراغ على الجناب */
-@media(min-width:600px){.track{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-@media(min-width:760px){:root{--pad:24px}.track{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.chip{padding:0 13px}}
-@media(min-width:1100px){.track{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(min-width:1500px){.track{grid-template-columns:repeat(6,minmax(0,1fr))}}
+/* كل صف بيملا عرض الكونتينر بالظبط — مفيش خانة فاضية ومفيش كارت مقطوع على أي مقاس */
+@media(min-width:600px){.track{gap:12px}.track .pcard,.track .skel{flex-basis:calc(33.333% - 16px)}}
+@media(min-width:760px){:root{--pad:24px}.track{gap:14px}.chip{padding:0 13px}.track .pcard,.track .skel{flex-basis:calc(25% - 18px)}}
+@media(min-width:1100px){.track .pcard,.track .skel{flex-basis:calc(20% - 16px)}}
+@media(min-width:1500px){.track .pcard,.track .skel{flex-basis:calc(16.666% - 15px)}}
 /* ---------- شريط السلة ---------- */
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(12px + var(--sab));
   background:linear-gradient(180deg,transparent,rgba(255,255,255,.94) 34%);transform:translateY(120%);
