@@ -455,6 +455,17 @@ tr.dirty td{background:rgba(255,200,97,.06)}
   #tab-users .uact{flex:1 1 0;min-width:0;padding:0 4px}
   .ulab{display:inline;color:var(--muted-2);margin-inline-end:5px}
 }
+/* ==== mobile polish (audit) ==== */
+@media(max-width:620px){
+  .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .filters > *:last-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;padding-bottom:0}
+  .nav button{flex-direction:column;justify-content:center;gap:1px;height:54px;padding:0 1px;font-size:10px;font-weight:800;white-space:nowrap;line-height:1.1}
+  .nav button svg{width:17px;height:17px;margin-bottom:1px}
+  .nav .badge{display:none}
+}
 </style>
 </head>
 <body class="locked">
