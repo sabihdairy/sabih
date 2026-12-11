@@ -587,33 +587,34 @@ function renderGrid(){
     return;
   }
   const q = Q.trim();
-  const blocks = secs.map(s => ({
-    name: s.name,
-    list: s.items.filter(i =>
-      (SECT === 'الكل' || s.name === SECT) &&
-      (!q || i.name.indexOf(q) > -1 || s.name.indexOf(q) > -1))
-  })).filter(b => b.list.length);
+  const one = SECT && SECT !== 'الكل';
+
+  /* جريد واحد لكل المنتجات — الأقسام بترتيب المحل، والشيبز بتفلتر نفس الجريد */
+  const list = [];
+  secs.forEach(s => {
+    if (one && s.name !== SECT) return;
+    s.items.forEach(i => {
+      if (!q || i.name.indexOf(q) > -1 || s.name.indexOf(q) > -1) list.push(i);
+    });
+  });
 
   /* ملاحظة السعر بتظهر بس لما كل اللي معروض قدامه من غير سعر */
-  const priced = blocks.reduce((n, b) => n + b.list.filter(i => i.price > 0).length, 0);
-  notice(priced || !blocks.length ? '' :
+  const priced = list.filter(i => i.price > 0).length;
+  notice(priced || !list.length ? '' :
     'الأصناف دي لسه من غير سعر. اختار اللي يعجبك وكلّمنا على ' +
     '<a href="https://wa.me/' + SHOP_WA + '" target="_blank" rel="noopener">واتساب</a> ونقولك السعر.');
 
-  if (!blocks.length){
+  if (!list.length){
     el.grid.innerHTML = '<div class="empty">مفيش حاجة بالاسم ده.</div>';
     return;
   }
 
-  el.grid.innerHTML = blocks.map(b =>
+  el.grid.innerHTML =
     '<section class="sec">' +
-      '<div class="sec-head"><h2>' + esc(b.name) + '</h2>' +
-        '<span class="cnt">' + b.list.length + '</span></div>' +
-      '<div class="track-wrap">' +
-        '<div class="track">' + b.list.map(cardHTML).join('') + '</div>' +
-      '</div>' +
-    '</section>'
-  ).join('');
+      (one ? '<div class="sec-head"><h2>' + esc(SECT) + ' · ' + list.length + ' ' +
+        (list.length === 1 ? 'صنف' : 'أصناف') + '</h2></div>' : '') +
+      '<div class="track-wrap"><div class="track">' + list.map(cardHTML).join('') + '</div></div>' +
+    '</section>';
 }
 
 /* ---------- السلة ---------- */
