@@ -40,7 +40,7 @@ const SHOP_WA = "201091015366";
   --ink:#101a2b; --ink-2:#33415c; --muted:#5f6e84; --muted-2:#78879c;
   --blue:#0e4fb3; --blue-l:#1461d2; --blue-bright:#1461d2;
   --danger:#d92d20; --ok:#0b7a43; --wa:#25d366; --gold:#96600a;
-  --bar:64px; --wrap:100%; --pad:14px;
+  --bar:64px; --wrap:1440px; --pad:16px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -98,19 +98,31 @@ button{font-family:inherit}
   transition:.15s}
 .chip.on{background:#e8f0ff;border-color:#a9c5f2;color:var(--blue)}
 
-/* ---------- شبكة المنتجات: أعمدة ثابتة زي المتاجر الكبيرة ---------- */
-.grid{padding:4px var(--pad) 0;display:block}
-.sec{margin:0 0 26px}
-.sec-head{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+/* ---------- شبكة المنتجات: سلايدر ٤ كروت لكل قسم + جريد لما يتفلتر قسم ---------- */
+.grid{max-width:var(--wrap);margin:0 auto;padding:4px var(--pad) 0;display:block}
+.sec{margin:0 0 30px}
+.sec-head{display:flex;align-items:center;gap:9px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .sec-head h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.2px}
 .sec-head .cnt{font-size:11.5px;font-weight:700;color:var(--muted);background:var(--card-2);
   border-radius:999px;padding:2px 9px;line-height:1.7}
+.arrows{margin-inline-start:auto;display:flex;gap:6px;direction:ltr}
+.ar{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--ink-2);display:grid;place-items:center;cursor:pointer;padding:0;transition:.15s}
+.ar svg{width:16px;height:16px}
+@media(hover:hover){.ar:hover{border-color:#cfd9e6;background:#f7f9fc}}
+.ar[disabled]{opacity:.35;cursor:default;border-color:var(--line);background:var(--card)}
 .track-wrap{position:relative}
-.track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0}
-@media(min-width:600px){.track{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
-@media(min-width:900px){.track{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-@media(min-width:1200px){.track{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}}
-@media(min-width:1560px){.track{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  -ms-overflow-style:none;padding:2px 0 6px;scroll-behavior:smooth}
+.track::-webkit-scrollbar{display:none}
+.track > .pcard{flex:0 0 calc((100% - 48px) / 4);scroll-snap-align:start;min-width:0}
+/* وضع القسم المفلتر: جريد ٤ أعمدة، ٤ تحتهم ٤ */
+.track.grid-mode{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;overflow:visible}
+@media(max-width:899px){
+  .track{gap:10px}
+  .track > .pcard{flex:0 0 calc((100% - 10px) / 2)}
+  .track.grid-mode{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
 /* ---------- كارت المنتج ---------- */
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
   display:flex;flex-direction:column;position:relative;cursor:pointer;
@@ -181,8 +193,9 @@ button{font-family:inherit}
 }
 
 /* كل صف بيملا عرض الكونتينر بالظبط — مفيش خانة فاضية ومفيش كارت مقطوع على أي مقاس */
-@media(min-width:600px){.track{gap:12px}.track .row{gap:12px}}
-@media(min-width:760px){:root{--pad:24px}.track{gap:14px}.track .row{gap:14px}.chip{padding:0 13px}}
+@media(min-width:600px){:root{--pad:24px}}
+@media(min-width:900px){:root{--pad:48px}.chip{padding:0 15px}}
+@media(min-width:1200px){:root{--pad:56px}}
 /* ---------- شريط السلة ---------- */
 .cartbar{position:fixed;inset-inline:0;bottom:0;z-index:40;padding:10px 14px calc(12px + var(--sab));
   background:linear-gradient(180deg,transparent,rgba(255,255,255,.94) 34%);transform:translateY(120%);
@@ -331,7 +344,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 </div>
 
 <main class="grid" id="grid">
-  <div class="sec"><div class="track"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+  <div class="sec"><div class="sec-head"><h2>…</h2></div><div class="track"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
 </main>
 
 <div class="cartbar" id="cartBar">
@@ -580,6 +593,25 @@ function patchCard(code){
   if (card) card.querySelector('.foot').innerHTML = footHTML(p);
 }
 /* صفوف بتملا عرض الكونتينر: عدد الكروت في الصف بيتوازن، والكروت جوه الصف بتتقسم بالتساوي */
+function visibleCards(){ return document.documentElement.clientWidth >= 900 ? 4 : 2; }
+const AR_NEXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const AR_PREV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+function secHTML(name, list, slider){
+  return '<section class="sec">' +
+    '<div class="sec-head">' +
+      '<h2>' + esc(name) + '</h2><span class="cnt">' + list.length + '</span>' +
+      (slider ? '<div class="arrows">' +
+        '<button class="ar" data-ar="next" aria-label="كروت أكتر">' + AR_NEXT + '</button>' +
+        '<button class="ar" data-ar="prev" aria-label="كروت قبل كده">' + AR_PREV + '</button>' +
+      '</div>' : '') +
+    '</div>' +
+    '<div class="track-wrap"><div class="track' + (slider ? '' : ' grid-mode') + '">' +
+      list.map(cardHTML).join('') +
+    '</div></div>' +
+  '</section>';
+}
+
 function renderGrid(){
   const secs = (STORE.sections || []).filter(s => s.items && s.items.length);
   if (!secs.length){
@@ -588,34 +620,70 @@ function renderGrid(){
   }
   const q = Q.trim();
   const one = SECT && SECT !== 'الكل';
+  const match = (i, s) => !q || i.name.indexOf(q) > -1 || s.name.indexOf(q) > -1;
 
-  /* جريد واحد لكل المنتجات — الأقسام بترتيب المحل، والشيبز بتفلتر نفس الجريد */
-  const list = [];
-  secs.forEach(s => {
-    if (one && s.name !== SECT) return;
-    s.items.forEach(i => {
-      if (!q || i.name.indexOf(q) > -1 || s.name.indexOf(q) > -1) list.push(i);
-    });
-  });
+  let html = '', shown = 0, priced = 0;
 
-  /* ملاحظة السعر بتظهر بس لما كل اللي معروض قدامه من غير سعر */
-  const priced = list.filter(i => i.price > 0).length;
-  notice(priced || !list.length ? '' :
+  if (one){
+    /* قسم واحد: جريد ٤ أعمدة وتحته عنوان القسم */
+    const s = secs.filter(x => x.name === SECT)[0];
+    const list = s ? s.items.filter(i => match(i, s)) : [];
+    shown = list.length;
+    priced = list.filter(i => i.price > 0).length;
+    html = list.length ? secHTML(SECT, list, false) : '';
+  } else {
+    /* الكل: كل قسم سلايدر لوحده بسهمين في سطر العنوان */
+    html = secs.map(s => {
+      const list = s.items.filter(i => match(i, s));
+      shown += list.length;
+      priced += list.filter(i => i.price > 0).length;
+      return list.length ? secHTML(s.name, list, true) : '';
+    }).join('');
+  }
+
+  notice(priced || !shown ? '' :
     'الأصناف دي لسه من غير سعر. اختار اللي يعجبك وكلّمنا على ' +
     '<a href="https://wa.me/' + SHOP_WA + '" target="_blank" rel="noopener">واتساب</a> ونقولك السعر.');
 
-  if (!list.length){
+  if (!shown){
     el.grid.innerHTML = '<div class="empty">مفيش حاجة بالاسم ده.</div>';
     return;
   }
-
-  el.grid.innerHTML =
-    '<section class="sec">' +
-      (one ? '<div class="sec-head"><h2>' + esc(SECT) + ' · ' + list.length + ' ' +
-        (list.length === 1 ? 'صنف' : 'أصناف') + '</h2></div>' : '') +
-      '<div class="track-wrap"><div class="track">' + list.map(cardHTML).join('') + '</div></div>' +
-    '</section>';
+  el.grid.innerHTML = html;
+  syncArrows();
 }
+
+/* السهمين بيزحزحوا السلايدر ٤ كروت (٢ على الموبايل) — ومش بيفلتر ومش بيخفي حاجة */
+function syncArrows(){
+  [].slice.call(document.querySelectorAll('.sec')).forEach(sec => {
+    const t = sec.querySelector('.track'); if (!t) return;
+    const next = sec.querySelector('[data-ar="next"]'), prev = sec.querySelector('[data-ar="prev"]');
+    if (!next || !prev) return;
+    const rtl = getComputedStyle(t).direction === 'rtl';
+    const pos = rtl ? -t.scrollLeft : t.scrollLeft;
+    const max = Math.max(0, t.scrollWidth - t.clientWidth);
+    prev.disabled = pos <= 2;
+    next.disabled = pos >= max - 2;
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ar]');
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const sec = b.closest('.sec'); if (!sec) return;
+  const t = sec.querySelector('.track'); if (!t) return;
+  const card = t.querySelector('.pcard'); if (!card) return;
+  const gap = parseFloat(getComputedStyle(t).gap) || 0;
+  const step = (card.getBoundingClientRect().width + gap) * visibleCards();
+  const rtl = getComputedStyle(t).direction === 'rtl';
+  const dir = b.getAttribute('data-ar') === 'next' ? 1 : -1;
+  t.scrollBy({left: (rtl ? -1 : 1) * dir * step, behavior: 'smooth'});
+  setTimeout(syncArrows, 380);
+}, true);
+document.addEventListener('scroll', e => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains('track')) syncArrows();
+}, true);
 
 /* ---------- السلة ---------- */
 function cartLines(){
