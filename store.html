@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <script>
 /* =========================================================================
    ⚙️  الإعدادات — عدّل هنا وبس
@@ -572,6 +574,17 @@ async function api(action, payload){
 }
 
 /* ---------- تحميل المتجر ---------- */
+/* نسخة محفوظة من المنتجات: الصفحة بتفتح فورًا من غير ما تستنى السيرفر،
+   وبعدين بتيجي النسخة الجديدة في الخلفية. المدة ١٠ دقايق كحد أقصى. */
+const STORE_CACHE_MS = 10 * 60 * 1000;
+function paintStore(){
+  renderChips();
+  renderGrid();
+  syncCart();
+}
+function canRepaint(){
+  return !document.querySelector('.sheet.on') && window.scrollY < 40;
+}
 async function load(){
   if (!apiReady()){
     notice('الصفحة لسه مش متوصلة بالمحل. كلّم المحل على ' +
@@ -579,12 +592,21 @@ async function load(){
     el.grid.innerHTML = '<div class="empty">المنتجات هتظهر أول ما الصفحة تتوصل.</div>';
     return;
   }
+  let cached = null;
   try {
-    STORE = await api('getStore');
-    renderChips();
-    renderGrid();
-    syncCart();
+    const c = LS.get('store', null);
+    if (c && c.v && c.v.sections && (Date.now() - (c.t || 0)) < STORE_CACHE_MS) cached = c.v;
+  } catch (e) {}
+  if (cached){ STORE = cached; paintStore(); }
+  try {
+    const fresh = await api('getStore');
+    const changed = !cached || JSON.stringify(fresh) !== JSON.stringify(cached);
+    STORE = fresh;
+    try { LS.set('store', {t: Date.now(), v: fresh}); } catch (e) {}
+    if (!cached) paintStore();
+    else if (changed && canRepaint()) paintStore();
   } catch (e) {
+    if (cached) return;   /* عندنا نسخة معروضة بالفعل — منكسرش الصفحة */
     notice('مش قادرين نجيب المنتجات دلوقتي. جرّب تحدّث الصفحة، أو كلّم المحل على ' +
       '<a href="https://wa.me/' + SHOP_WA + '" target="_blank" rel="noopener">واتساب</a>.');
     el.grid.innerHTML = '<div class="empty">' + esc(e.message) + '</div>';
