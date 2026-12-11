@@ -13,6 +13,10 @@
    ========================================================================= */
 const API_URL = "https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec";
 const SHOP_WA = "201091015366";
+
+   /* 📸 صورة بانر الهيرو — حطّ رابط الصورة هنا وبس.
+      سيبها فاضية '' = بيظهر الـ placeholder، ومفيش <img> في الصفحة. */
+   const HERO_IMG = '';
 </script>
 <title>صابح — اطلب أونلاين</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEUAAAADFi0MTLANUboGJVMINHgOVsUGJzQJOk8MSKcHLGULQpgOVXIeuPoEHUcgw/4JOYURZooGKF0YmNACDSEDExgIMG4KPY8MSWUWhLAcqusUe6gJOVkXj8UXk8QdrvILQloVg7YapNMgv/4HL3UIMjYJNH8KOIALQFgLRZ0MRaATd5sVe50UeKwbn9sAAACCLY4YAAAAMHRSTlMAD/H+NXD/ChjRT680+Cn+i0tFqgkCXaUoettwJZqX6SCCsP9zC4Z7HsW6XmGAwADdLzAvAAABUUlEQVR42tVTV3bDIBBclo5AgLrkbqe3+x8vyJLyEpcDhI8Vb2e2zDwE8I+OUmMo7xNKX0oYHAFyh2D98NUNA0Dxdk0heQr9abMqP9ON0Us8CEqzgsSttYABQBcXBEyDG8QHRiQQSoCHm0s0QrQTm/NbONfI0ochwCu7hgmGimuWc8HSlBu4GIuM1jqp0M2k+xdeiWlvYlLIstm5ZEc9E9o5l4tUf74fFKxJnbydB5A6RlAf6wUHtW4RjfoRAFvvNjvvH4mo5qZNcnTxPHuSp93Bu51/z88KkpKxUcb7OBFC7cp+NTgfKzFW0cKkdSskctrSIMRj7DfOScj0mAihAEP5vCMwYWDrnHeqIqAp54g0nVy6RQVSA/bYJzQNYG3GCOejc3JpkVOBBcsNxcWayzfDTRAokDcgbadst19Z28W/LALP58Re2ZW0L0p16h/9ct8zoQ+YGEFNCwAAAABJRU5ErkJggg==">
@@ -314,10 +318,31 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 @media(min-width:761px){
   .top-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px}
   .logo-lt{order:0;justify-self:start}
-  .search{order:0;justify-self:center;width:100%;max-width:420px;margin:0;padding:0;flex:none}
+  .search{order:0;justify-self:center;width:340px;max-width:100%;margin:0;padding:0;flex:none}
   .top-actions{order:0;justify-self:end;margin-inline-start:0}
   .search input{height:40px;font-size:13.5px;border-radius:11px;padding:0 40px 0 14px}
   .search-in svg{width:16px;height:16px;inset-inline-start:12px}
+}
+
+/* ==== بانر الهيرو (مكان الصورة) ====
+   8:3 ديسكتوب / 4:5 موبايل. على الشاشات القصيرة الارتفاع بيتقلّل تلقائيًا
+   عشان أول صف منتجات يفضل باين على 1280×720، والصورة بتتقص من النص (cover). */
+.hero{max-width:var(--wrap);margin:14px auto 0;padding:0 var(--pad)}
+.hero-in{position:relative;width:100%;aspect-ratio:8/3;max-height:clamp(220px,calc(100vh - 430px),460px);
+  border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(135deg,#eef4ff 0%,#f6fbff 55%,#eaf2ff 100%)}
+.hero-in img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.hero-in img[hidden]{display:none}
+.hero-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;text-align:center;padding:14px;color:#8fa2bb;font-weight:700;font-size:13px}
+.hero-ph[hidden]{display:none}
+.hero-ph svg{width:26px;height:26px;opacity:.7;margin-bottom:2px}
+.hero-ph small{font-size:11px;font-weight:600;color:#a8b7cb}
+@media(max-width:760px){
+  .hero{margin-top:10px}
+  .hero-in{aspect-ratio:4/5;max-height:none;border-radius:16px}
+  .hero-ph{font-size:12px}
+  .hero-ph small{font-size:10.5px}
 }
 </style>
 </head>
@@ -347,6 +372,22 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
     <span id="noticeTxt"></span>
   </div>
 </div>
+
+<!-- ===== بانر الهيرو =====
+     الصورة بتتحط من سطر واحد: HERO_IMG في أول الصفحة جوه الـ script.
+     طول ما HERO_IMG فاضية: مفيش <img> في الصفحة خالص، وبيظهر placeholder بس.
+     أول ما تحط رابط: الـ placeholder يختفي والصورة تملأ المكان (8:3 ديسكتوب / 4:5 موبايل)
+     والصورة بتتقص من النص بـ object-fit:cover فمش هتكسر الليّاout. -->
+<section class="hero" id="heroWrap">
+  <div class="hero-in" id="heroBox">
+    <img id="heroImg" alt="صابح — حلويات ومنتجات ألبان" hidden>
+    <div class="hero-ph" id="heroPh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
+      <span>مكان بانر الهيرو</span>
+      <small>الصورة هتتحط هنا — 8:3 ديسكتوب · 4:5 موبايل</small>
+    </div>
+  </div>
+</section>
 
 <div class="chips" id="chipsWrap" hidden>
   <div class="chips-in" id="chips"></div>
@@ -1023,6 +1064,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(
 /* ---------- البداية ---------- */
 CART = LS.get('cart', {});
 load();
+
+/* ---------- بانر الهيرو ---------- */
+(function heroInit(){
+  const box = document.getElementById('heroBox');
+  const img = document.getElementById('heroImg');
+  const ph  = document.getElementById('heroPh');
+  if (!box || !img || !ph) return;
+  const src = (typeof HERO_IMG === 'string' ? HERO_IMG : '').trim();
+  if (!src){ img.hidden = true; ph.hidden = false; return; }   // مفيش صورة = مفيش <img> خالص
+  img.onload  = () => { img.hidden = false; ph.hidden = true; };
+  img.onerror = () => { img.hidden = true;  ph.hidden = false; };  // صورة بايظة = نرجع placeholder
+  img.src = src;
+})();
 </script>
 </body>
 </html>
