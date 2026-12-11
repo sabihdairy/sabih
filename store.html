@@ -14,13 +14,11 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwz5oq5CNjZAtKBps5hWlAOSv7i05XPTkr33RuUUwmvJMILwVVb7oMpxaUQQykONd8D/exec";
 const SHOP_WA = "201091015366";
 
-   /* 📸 صور بانر الهيرو — حطّ روابط الصور هنا وبس.
-      HERO_IMG        : صورة الديسكتوب، مقاس 3:1 (3000×1000) — بتظهر زي ما هي من غير قص.
-      HERO_IMG_MOBILE : صورة الموبايل المربعة 1:1 (اختياري). لو فاضية، الموبايل بياخد صورة
-                        الديسكتوب بـ object-fit:cover.
-      سيبهم فاضيين '' = بيظهر الـ placeholder، ومفيش <img> في الصفحة. */
+   /* 📸 صورة بانر الهيرو — حطّ رابطها هنا وبس.
+      مقاسها 3:1 (3000×1000). الديسكتوب بيعرضها 3:1 بالظبط من غير قص،
+      والموبايل بيعرضها في إطار 2:1 بـ object-fit:cover.
+      سيبها فاضية '' = بيظهر الـ placeholder، ومفيش <img> في الصفحة. */
    const HERO_IMG = '';
-   const HERO_IMG_MOBILE = '';
 </script>
 <title>صابح — اطلب أونلاين</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAkFBMVEUAAAADFi0MTLANUboGJVMINHgOVsUGJzQJOk8MSKcHLGULQpgOVXIeuPoEHUcgw/4JOYURZooGKF0YmNACDSEDExgIMG4KPY8MSWUWhLAcqusUe6gJOVkXj8UXk8QdrvILQloVg7YapNMgv/4HL3UIMjYJNH8KOIALQFgLRZ0MRaATd5sVe50UeKwbn9sAAACCLY4YAAAAMHRSTlMAD/H+NXD/ChjRT680+Cn+i0tFqgkCXaUoettwJZqX6SCCsP9zC4Z7HsW6XmGAwADdLzAvAAABUUlEQVR42tVTV3bDIBBclo5AgLrkbqe3+x8vyJLyEpcDhI8Vb2e2zDwE8I+OUmMo7xNKX0oYHAFyh2D98NUNA0Dxdk0heQr9abMqP9ON0Us8CEqzgsSttYABQBcXBEyDG8QHRiQQSoCHm0s0QrQTm/NbONfI0ochwCu7hgmGimuWc8HSlBu4GIuM1jqp0M2k+xdeiWlvYlLIstm5ZEc9E9o5l4tUf74fFKxJnbydB5A6RlAf6wUHtW4RjfoRAFvvNjvvH4mo5qZNcnTxPHuSp93Bu51/z88KkpKxUcb7OBFC7cp+NTgfKzFW0cKkdSskctrSIMRj7DfOScj0mAihAEP5vCMwYWDrnHeqIqAp54g0nVy6RQVSA/bYJzQNYG3GCOejc3JpkVOBBcsNxcWayzfDTRAokDcgbadst19Z28W/LALP58Re2ZW0L0p16h/9ct8zoQ+YGEFNCwAAAABJRU5ErkJggg==">
@@ -330,8 +328,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 
 /* ==== بانر الهيرو (مكان الصورة) ====
    الديسكتوب 3:1 بالظبط (زي صورة البانر 3000×1000) = مفيش قص.
-   الموبايل 1:1: لو فيه صورة موبايل مربعة بتظهر هي، ولو مفيش بتظهر صورة
-   الديسكتوب بـ object-fit:cover (بتتقص من الجنبين).
+   الموبايل 2:1 (بالعرض برضه) — نفس الصورة بـ object-fit:cover.
    مفيش أي سقف ارتفاع. */
 .hero{max-width:var(--wrap);margin:14px auto 0;padding:0 var(--pad)}
 .hero-in{position:relative;width:100%;aspect-ratio:3/1;
@@ -346,7 +343,7 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 .hero-ph small{font-size:11px;font-weight:600;color:#a8b7cb}
 @media(max-width:760px){
   .hero{margin-top:10px}
-  .hero-in{aspect-ratio:1/1;border-radius:16px}
+  .hero-in{aspect-ratio:2/1;border-radius:16px}
   .hero-ph{font-size:12px}
   .hero-ph small{font-size:10.5px}
 }
@@ -382,16 +379,15 @@ textarea.inp{height:auto;min-height:58px;padding:12px 14px;line-height:1.5;resiz
 <!-- ===== بانر الهيرو =====
      الصورة بتتحط من سطر واحد: HERO_IMG في أول الصفحة جوه الـ script.
      طول ما HERO_IMG فاضية: مفيش <img> في الصفحة خالص، وبيظهر placeholder بس.
-     HERO_IMG = صورة الديسكتوب 3:1 (3000×1000).
-     HERO_IMG_MOBILE = صورة موبايل مربعة 1:1 (اختياري) — لو موجودة تظهر على الموبايل بس،
-     ولو فاضية الموبايل بيستخدم صورة الديسكتوب بـ object-fit:cover. -->
+     HERO_IMG = صورة البانر 3:1 (3000×1000). نفس الصورة بتظهر على الموبايل جوه إطار 2:1
+     بـ object-fit:cover (بتتقص من الجنبين شوية، مفيش أي تشويه). -->
 <section class="hero" id="heroWrap">
   <div class="hero-in" id="heroBox">
     <img id="heroImg" alt="صابح — حلويات ومنتجات ألبان" hidden>
     <div class="hero-ph" id="heroPh">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
       <span>مكان بانر الهيرو</span>
-      <small>الصورة هتتحط هنا — 3:1 ديسكتوب · 1:1 موبايل</small>
+      <small>الصورة هتتحط هنا — 3:1 ديسكتوب · 2:1 موبايل</small>
     </div>
   </div>
 </section>
@@ -1078,22 +1074,11 @@ load();
   const img = document.getElementById('heroImg');
   const ph  = document.getElementById('heroPh');
   if (!box || !img || !ph) return;
-  const desk = (typeof HERO_IMG === 'string' ? HERO_IMG : '').trim();
-  const mob  = (typeof HERO_IMG_MOBILE === 'string' ? HERO_IMG_MOBILE : '').trim();
-  const mq = window.matchMedia('(max-width:760px)');
-
-  function apply(){
-    const src = (mq.matches && mob) ? mob : desk;   // موبايل مربعة لو موجودة، وإلا الديسكتوب
-    if (!src){                                      // مفيش صورة = مفيش <img> خالص
-      img.hidden = true; img.removeAttribute('src'); ph.hidden = false; return;
-    }
-    if (!img.hidden && img.getAttribute('src') === src) return;
-    img.onload  = () => { img.hidden = false; ph.hidden = true; };
-    img.onerror = () => { img.hidden = true;  ph.hidden = false; };  // صورة بايظة = نرجع placeholder
-    img.src = src;
-  }
-  if (mq.addEventListener) mq.addEventListener('change', apply); else mq.addListener(apply);
-  apply();
+  const src = (typeof HERO_IMG === 'string' ? HERO_IMG : '').trim();
+  if (!src){ img.hidden = true; img.removeAttribute('src'); ph.hidden = false; return; } // مفيش صورة = مفيش <img> خالص
+  img.onload  = () => { img.hidden = false; ph.hidden = true; };
+  img.onerror = () => { img.hidden = true;  ph.hidden = false; };  // صورة بايظة = نرجع placeholder
+  img.src = src;
 })();
 </script>
 </body>
