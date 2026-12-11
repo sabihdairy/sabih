@@ -576,6 +576,16 @@ font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 .nw-pin{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 .main > .topbar, .main > .tab{padding-inline:0}
 }
+#printArea{display:none}
+@media print{
+body > *{display:none !important}
+#printArea{display:block !important;color:#000;background:#fff;font-size:12px;
+font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;padding:6px}
+#printArea .pr-h{text-align:center;font-weight:900;font-size:16px;margin-bottom:6px}
+#printArea .pr-r{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+#printArea hr{border:0;border-top:1px dashed #999;margin:6px 0}
+#printArea .pr-note{font-size:10px;color:#555;text-align:center;margin-top:8px}
+}
 </style>
 </head>
 <body class="locked">
@@ -1018,6 +1028,7 @@ font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
 </div>
 </div>
 </div>
+<div id="printArea"></div>
 <div class="toast" id="toast">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
 <span id="toastMsg"></span>
@@ -2440,6 +2451,7 @@ return '<option value="' + esc(x) + '"' + (x === o.status ? ' selected' : '') + 
 '</div>' +
 '<div class="co-acts">' +
 '<button class="btn btn-primary" type="button" id="co_wa">ابعت التأكيد على الواتساب</button>' +
+'<button class="btn" type="button" id="co_print">طباعة الفاتورة</button>' +
 '</div>';
 }
 function cwWaNumber(wa){
@@ -2470,6 +2482,28 @@ L.push('الإجمالي للمتوفر: ' + money(avail));
 if (o.delivery) L.push('التوصيل: ' + money(o.delivery));
 L.push('الإجمالي: ' + money(avail + (o.delivery || 0)));
 return L.join('\n');
+}
+function cwPrintOrder(o){
+var its = o.items || [], st = cwState(o.id), avail = 0;
+var rows = its.map(function(i){
+var cur = st[i.code] || {st:'متوفر', qty:0}, tag = '';
+if (cur.st === 'غير متوفر') tag = ' (غير متوفر)';
+else if (cur.st === 'يدوي') tag = ' (متوفر منها ' + cwGot(i, cur) + ')';
+avail += cwGot(i, cur) * (i.price || 0);
+return '<div class="pr-r"><span>' + esc(i.name) + ' × ' + i.qty + tag + '</span><span>' + money(i.total) + '</span></div>';
+}).join('');
+var box = $('#printArea'); if (!box) return;
+box.innerHTML =
+'<div class="pr-h">صابح — فاتورة #' + esc(o.no) + '</div>' +
+'<div class="pr-r"><span>' + esc(o.name || '') + '</span><span>' + esc(o.wa || '') + '</span></div>' +
+'<div class="pr-r"><span>' + esc(o.area || '') + '</span><span>' + esc(o.time || '') + '</span></div>' +
+'<div class="pr-r"><span>' + esc(o.address || '') + '</span><span></span></div>' +
+'<hr>' + rows + '<hr>' +
+'<div class="pr-r"><span>المتوفر</span><span>' + money(avail) + '</span></div>' +
+'<div class="pr-r"><span>التوصيل</span><span>' + money(o.delivery || 0) + '</span></div>' +
+'<div class="pr-r"><b>الإجمالي</b><b>' + money(avail + (o.delivery || 0)) + '</b></div>' +
+'<div class="pr-note">صابح — شكراً لطلبك</div>';
+window.print();
 }
 function cwRenderAvail(){
 var box = $('#av_list'); if (!box) return;
@@ -2521,6 +2555,11 @@ if (t.closest('#c_save')){ cwSave(); return; }
 var card = t.closest('.co-card');
 if (card && !t.closest('select')){ cwOpenOrder(card.getAttribute('data-ord')); return; }
 if (t.closest('[data-co-close]')){ cwCloseOrder(); return; }
+if (t.closest('#co_print')){
+var po = CW.day.filter(function(x){ return x.id === CW.openId; })[0];
+if (po) cwPrintOrder(po);
+return;
+}
 if (t.closest('#co_wa')){
 var o = CW.day.filter(function(x){ return x.id === CW.openId; })[0];
 if (o) window.open('https://wa.me/' + cwWaNumber(o.wa) + '?text=' + encodeURIComponent(cwOrderMsg(o)), '_blank');
@@ -2592,4 +2631,4 @@ await cwLoadDay().catch(function(err){ toast('مش قادر أجيب الأور�
 </div>
 </div>
 </body>
-  </html>
+                 </html>
